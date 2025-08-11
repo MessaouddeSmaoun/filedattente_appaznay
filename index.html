@@ -33,21 +33,44 @@
     <div class="info">Numéro de service :</div>
     <div id="service" class="numero">--</div>
 
-    <script>
-    const params = new URLSearchParams(window.location.search);
-    const server = params.get("server");
+ <script>
+    // Lire le paramètre 'server' dans l'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const server = urlParams.get('server') || "localhost:8080"; // valeur par défaut
 
-    if (!server) {
-        document.body.innerHTML = "<h2>❌ Erreur : aucun serveur indiqué</h2>";
-    } else {
-        const socket = new WebSocket(`wss://${server}/ws`);
-        socket.onmessage = (event) => {
+    // Construire l'URL WebSocket
+    const wsUrl = `wss://${server}/ws`;
+
+    console.log("Connexion au serveur :", wsUrl);
+
+    const socket = new WebSocket(wsUrl);
+
+    socket.onopen = () => {
+        console.log("✅ Connecté au serveur Dart");
+    };
+
+    socket.onmessage = (event) => {
+        try {
             const data = JSON.parse(event.data);
-            document.getElementById("numero").textContent = data.numero;
-            document.getElementById("service").textContent = data.service;
-        };
-    }
+            if (data.source === "server") {
+                document.getElementById("numero").textContent = data.numero || "--";
+                document.getElementById("service").textContent = data.index || "--";
+            }
+        } catch (e) {
+            console.error("⚠ Erreur parsing JSON :", e);
+        }
+    };
+
+    socket.onerror = (error) => {
+        console.error("❌ Erreur WebSocket :", error);
+    };
+
+    socket.onclose = () => {
+        console.warn("⚠ Connexion WebSocket fermée");
+    };
 </script>
+
 
 </body>
 </html>
+
