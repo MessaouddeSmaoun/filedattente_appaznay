@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File d'attente</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding-top: 50px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .info {
+            font-size: 2em;
+            margin-top: 20px;
+        }
+        .numero {
+            font-size: 4em;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <h1>Numéro en cours</h1>
+    <div class="info">Numéro appelé :</div>
+    <div id="numero" class="numero">--</div>
+
+    <div class="info">Numéro de service :</div>
+    <div id="service" class="numero">--</div>
+
+    <script>
+    const params = new URLSearchParams(window.location.search);
+    const server = params.get("server");
+
+    if (!server) {
+        document.body.innerHTML = "<h2>❌ Erreur : aucun serveur indiqué</h2>";
+    } else {
+        const socket = new WebSocket(`wss://${server}/ws`);
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            document.getElementById("numero").textContent = data.numero;
+            document.getElementById("service").textContent = data.service;
+        };
+    }
+</script>
+
+</body>
+</html>
